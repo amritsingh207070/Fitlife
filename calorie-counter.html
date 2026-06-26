@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calorie Counter - FitLife</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo-icon">⚡</span>
+            <span>FitLife</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="workout-plans.html">Workout Plans</a></li>
+            <li><a href="diet-plans.html">Diet Plans</a></li>
+            <li><a href="body-type.html">Body Type</a></li>
+            <li><a href="calorie-counter.html" class="active">Calorie Counter</a></li>
+            <li><a href="resources.html">Resources</a></li>
+        </ul>
+        <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    </nav>
+
+    <header class="page-header">
+        <h1>Calorie Counter</h1>
+        <p>Calculate your daily needs and track your food intake</p>
+    </header>
+
+    <section class="content-section">
+        <div class="calorie-layout">
+            <div class="calorie-calculator">
+                <h2>Daily Calorie Calculator</h2>
+                <form class="calorie-form" id="calorieForm">
+                    <div>
+                        <label>Age</label>
+                        <input type="number" id="age" min="10" max="100" value="25" required>
+                    </div>
+                    <div>
+                        <label>Gender</label>
+                        <select id="gender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Weight (kg)</label>
+                        <input type="number" id="weight" min="30" max="300" value="70" step="0.1" required>
+                    </div>
+                    <div>
+                        <label>Height (cm)</label>
+                        <input type="number" id="height" min="100" max="250" value="170" required>
+                    </div>
+                    <div>
+                        <label>Activity Level</label>
+                        <select id="activity">
+                            <option value="1.2">Sedentary (little/no exercise)</option>
+                            <option value="1.375">Light (1-3 days/week)</option>
+                            <option value="1.55" selected>Moderate (3-5 days/week)</option>
+                            <option value="1.725">Active (6-7 days/week)</option>
+                            <option value="1.9">Very Active (intense daily)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Goal</label>
+                        <select id="goal">
+                            <option value="lose">Lose Weight</option>
+                            <option value="maintain" selected>Maintain</option>
+                            <option value="gain">Gain Muscle</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                </form>
+
+                <div class="calorie-result" id="calorieResult" style="display: none;">
+                    <p>Your daily target:</p>
+                    <div class="number" id="calorieNumber">0</div>
+                    <p>calories</p>
+                    <p class="result-note" id="resultNote"></p>
+                </div>
+            </div>
+
+            <div class="food-tracker">
+                <h2>Food Log</h2>
+                <form class="add-food-form" id="addFoodForm">
+                    <input type="text" id="foodName" placeholder="Food name" required>
+                    <input type="number" id="foodCalories" placeholder="Calories" min="0" required>
+                    <button type="submit" class="btn btn-primary">Add</button>
+                </form>
+                <div class="daily-summary">
+                    <p>Today's total: <strong id="dailyTotal">0</strong> cal</p>
+                    <p>Remaining: <strong id="remaining">0</strong> cal</p>
+                </div>
+                <div class="food-log" id="foodLog"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>© 2025 FitLife. Your fitness journey starts here.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const form = document.getElementById('calorieForm');
+        const result = document.getElementById('calorieResult');
+        const calorieNumber = document.getElementById('calorieNumber');
+        const resultNote = document.getElementById('resultNote');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = document.getElementById('goal').value;
+
+            let bmr;
+            if (gender === 'male') {
+                bmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+            } else {
+                bmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+            }
+            let tdee = bmr * activity;
+            if (goal === 'lose') tdee -= 500;
+            else if (goal === 'gain') tdee += 300;
+
+            calorieNumber.textContent = Math.round(tdee);
+            resultNote.textContent = goal === 'lose' ? '~500 cal deficit for ~0.5kg/week loss' : 
+                goal === 'gain' ? '~300 cal surplus for muscle gain' : 'Maintain current weight';
+            result.style.display = 'block';
+            window.dailyTarget = Math.round(tdee);
+            updateRemaining();
+        });
+
+        const addFoodForm = document.getElementById('addFoodForm');
+        const foodLog = document.getElementById('foodLog');
+        const dailyTotalEl = document.getElementById('dailyTotal');
+        const remainingEl = document.getElementById('remaining');
+        let todayCalories = parseInt(localStorage.getItem('fitlife_today') || '0');
+
+        function updateRemaining() {
+            const target = window.dailyTarget || 2000;
+            dailyTotalEl.textContent = todayCalories;
+            remainingEl.textContent = Math.max(0, target - todayCalories);
+        }
+
+        addFoodForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('foodName').value;
+            const cal = parseInt(document.getElementById('foodCalories').value);
+            todayCalories += cal;
+            localStorage.setItem('fitlife_today', todayCalories.toString());
+
+            const item = document.createElement('div');
+            item.className = 'food-item';
+            item.innerHTML = `<span>${name}</span><span>${cal} cal</span>`;
+            foodLog.appendChild(item);
+
+            document.getElementById('foodName').value = '';
+            document.getElementById('foodCalories').value = '';
+            updateRemaining();
+        });
+
+        updateRemaining();
+    </script>
+</body>
+</html>

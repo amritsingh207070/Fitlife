@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Resources - FitLife</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo-icon">⚡</span>
+            <span>FitLife</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="workout-plans.html">Workout Plans</a></li>
+            <li><a href="diet-plans.html">Diet Plans</a></li>
+            <li><a href="body-type.html">Body Type</a></li>
+            <li><a href="calorie-counter.html">Calorie Counter</a></li>
+            <li><a href="resources.html" class="active">Resources</a></li>
+        </ul>
+        <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    </nav>
+
+    <header class="page-header">
+        <h1>Fitness Resources</h1>
+        <p>Tips, tools, and motivation for your journey</p>
+    </header>
+
+    <section class="content-section">
+        <div class="hydration-tracker resource-card">
+            <h2>💧 Hydration Tracker</h2>
+            <p>Recommended: ~8 glasses (2 liters) per day. Adjust for activity level.</p>
+            <div class="hydration-controls">
+                <button class="hydration-btn" data-amount="250">+250ml</button>
+                <button class="hydration-btn" data-amount="500">+500ml</button>
+                <button class="hydration-btn" data-amount="1000">+1L</button>
+                <button class="hydration-btn reset">Reset</button>
+            </div>
+            <div class="hydration-display">
+                <span id="hydrationAmount">0</span> ml / 2000 ml
+            </div>
+            <div class="hydration-bar">
+                <div class="hydration-fill" id="hydrationFill"></div>
+            </div>
+        </div>
+
+        <div class="resource-grid">
+            <div class="resource-card">
+                <h3>🏃 Warm-Up Tips</h3>
+                <p>5-10 min light cardio + dynamic stretches before workouts. Reduces injury risk.</p>
+            </div>
+            <div class="resource-card">
+                <h3>😴 Sleep & Recovery</h3>
+                <p>7-9 hours sleep. Muscles grow during rest. Prioritize recovery days.</p>
+            </div>
+            <div class="resource-card">
+                <h3>🥛 Protein Timing</h3>
+                <p>Spread protein across meals. 20-40g per meal supports muscle synthesis.</p>
+            </div>
+            <div class="resource-card">
+                <h3>📈 Progressive Overload</h3>
+                <p>Gradually increase weight, reps, or sets to keep making gains.</p>
+            </div>
+            <div class="resource-card">
+                <h3>🧘 Flexibility</h3>
+                <p>Stretch after workouts. Yoga or mobility work 2-3x/week.</p>
+            </div>
+            <div class="resource-card">
+                <h3>🔥 Stay Consistent</h3>
+                <p>Small daily efforts beat occasional intense efforts. Build habits.</p>
+            </div>
+        </div>
+
+        <div class="motivation-section">
+            <h2>Daily Motivation</h2>
+            <blockquote class="motivation-quote" id="motivationQuote">
+                "The only bad workout is the one that didn't happen."
+            </blockquote>
+            <button class="btn btn-outline" id="newQuoteBtn">New Quote</button>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>© 2025 FitLife. Your fitness journey starts here.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        let hydration = parseInt(localStorage.getItem('fitlife_hydration') || '0');
+        const hydrationAmount = document.getElementById('hydrationAmount');
+        const hydrationFill = document.getElementById('hydrationFill');
+
+        function updateHydration() {
+            hydrationAmount.textContent = hydration;
+            const pct = Math.min(100, (hydration / 2000) * 100);
+            hydrationFill.style.width = pct + '%';
+            localStorage.setItem('fitlife_hydration', hydration.toString());
+        }
+
+        document.querySelectorAll('.hydration-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.classList.contains('reset')) hydration = 0;
+                else hydration += parseInt(btn.dataset.amount);
+                updateHydration();
+            });
+        });
+        updateHydration();
+
+        const quotes = [
+            "The only bad workout is the one that didn't happen.",
+            "Your body can do it. It's your mind you need to convince.",
+            "Small progress is still progress.",
+            "Discipline is choosing what you want most over what you want now.",
+            "The pain you feel today will be the strength you feel tomorrow.",
+            "Don't wish for it. Work for it."
+        ];
+        const quoteEl = document.getElementById('motivationQuote');
+        document.getElementById('newQuoteBtn').addEventListener('click', () => {
+            quoteEl.textContent = '"' + quotes[Math.floor(Math.random() * quotes.length)] + '"';
+        });
+    </script>
+</body>
+</html>

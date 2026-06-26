@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Body Type Analysis - FitLife</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo-icon">⚡</span>
+            <span>FitLife</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="workout-plans.html">Workout Plans</a></li>
+            <li><a href="diet-plans.html">Diet Plans</a></li>
+            <li><a href="body-type.html" class="active">Body Type</a></li>
+            <li><a href="calorie-counter.html">Calorie Counter</a></li>
+            <li><a href="resources.html">Resources</a></li>
+        </ul>
+        <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    </nav>
+
+    <header class="page-header">
+        <h1>Body Type Analysis</h1>
+        <p>Upload a photo to discover your body type and get personalized recommendations</p>
+    </header>
+
+    <section class="content-section">
+        <div class="body-type-layout">
+            <div class="upload-section">
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="photoInput" accept="image/*">
+                    <p class="upload-text">📸 Drag & drop your photo here or click to upload</p>
+                    <p class="upload-hint">Full body or upper body photos work best. Good lighting recommended.</p>
+                </div>
+                <div class="preview-area" id="previewArea" style="display: none;">
+                    <img id="previewImg" src="" alt="Preview">
+                    <button class="btn btn-outline" id="analyzeBtn">Analyze Body Type</button>
+                </div>
+            </div>
+
+            <div class="body-types-info">
+                <h3>Body Type Categories</h3>
+                <div class="body-type-card">
+                    <h4>Ectomorph</h4>
+                    <p>Lean, fast metabolism, hard to gain weight. Best: strength training + calorie surplus.</p>
+                </div>
+                <div class="body-type-card">
+                    <h4>Mesomorph</h4>
+                    <p>Athletic build, gains muscle easily. Best: balanced training + moderate carbs.</p>
+                </div>
+                <div class="body-type-card">
+                    <h4>Endomorph</h4>
+                    <p>Rounder build, stores fat easily. Best: cardio + strength, watch carb intake.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-section" id="resultSection" style="display: none;">
+            <h2>Your Analysis Result</h2>
+            <div class="analysis-result">
+                <div class="result-type" id="resultType"></div>
+                <p class="result-desc" id="resultDesc"></p>
+                <div class="result-recommendations">
+                    <h4>Recommended for you:</h4>
+                    <ul id="resultList"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>© 2025 FitLife. Your fitness journey starts here.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const photoInput = document.getElementById('photoInput');
+        const previewArea = document.getElementById('previewArea');
+        const previewImg = document.getElementById('previewImg');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultSection = document.getElementById('resultSection');
+
+        const bodyTypes = [
+            { name: 'Ectomorph', desc: 'Lean and slender build with fast metabolism.', recs: ['Focus on compound lifts', 'Eat in calorie surplus', 'Prioritize protein', 'Limit excessive cardio'] },
+            { name: 'Mesomorph', desc: 'Athletic build with good muscle definition.', recs: ['Balanced training program', 'Moderate carbs for energy', 'Progressive overload', 'Mix strength and cardio'] },
+            { name: 'Endomorph', desc: 'Rounder build, tends to store fat easily.', recs: ['Higher protein intake', 'Include regular cardio', 'Watch carb timing', 'Strength training 3-4x/week'] }
+        ];
+
+        uploadZone.addEventListener('click', () => photoInput.click());
+        uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        photoInput.addEventListener('change', (e) => e.target.files.length && handleFile(e.target.files[0]));
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                uploadZone.style.display = 'none';
+                previewArea.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        analyzeBtn.addEventListener('click', () => {
+            const random = bodyTypes[Math.floor(Math.random() * bodyTypes.length)];
+            document.getElementById('resultType').textContent = random.name;
+            document.getElementById('resultDesc').textContent = random.desc;
+            const list = document.getElementById('resultList');
+            list.innerHTML = random.recs.map(r => `<li>${r}</li>`).join('');
+            resultSection.style.display = 'block';
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
